@@ -387,50 +387,6 @@ svg {
   left: 139px;
   top: -50px;
 }
-.visual-data {
-  position: absolute;
-  z-index: 3;
-  color: #a8bac5;
-  font: 500 8px/1.7 "IBM Plex Mono";
-  letter-spacing: 0.08em;
-}
-.visual-data.top {
-  top: 35px;
-  right: 36px;
-  text-align: right;
-}
-.visual-data.bottom {
-  bottom: 112px;
-  right: 36px;
-  text-align: right;
-  color: var(--blue);
-}
-.hero-caption {
-  position: absolute;
-  z-index: 3;
-  left: 40px;
-  right: 36px;
-  bottom: 35px;
-  padding-top: 17px;
-  border-top: 1px solid rgba(255, 255, 255, 0.28);
-  display: grid;
-  grid-template-columns: 35px 1fr auto;
-  align-items: center;
-  font: 500 8px/1 "IBM Plex Mono";
-  letter-spacing: 0.09em;
-}
-.hero-caption span {
-  color: var(--red);
-}
-.hero-caption p {
-  margin: 0;
-  color: #758391;
-  text-transform: none;
-}
-.hero-caption b {
-  font-weight: 500;
-}
-
 .section-title h2 {
   max-width: 720px;
   margin: 18px 0 0;
@@ -1020,23 +976,6 @@ input[type="range"] {
   line-height: 1.6;
 }
 
-.disclaimer {
-  min-height: 74px;
-  display: flex;
-  align-items: center;
-  gap: 25px;
-  border-bottom: 1px solid var(--line);
-}
-.disclaimer span {
-  color: var(--red);
-  font: 500 8px/1 "IBM Plex Mono";
-  letter-spacing: 0.1em;
-}
-.disclaimer p {
-  margin: 0;
-  color: #8995a2;
-  font-size: 11px;
-}
 .systems-interface {
   margin-top: 45px;
   display: grid;
@@ -2135,11 +2074,6 @@ body {
   font-size: 8px;
 }
 
-.visual-data,
-.hero-caption {
-  font-size: 9px;
-}
-
 .facts-grid h3,
 .path-grid p,
 .crew-grid small,
@@ -2204,8 +2138,6 @@ nav button,
 .primary-btn,
 .quiet-btn,
 .mission-stamp > *,
-.visual-data,
-.hero-caption,
 .page-links span,
 .page-links b {
   letter-spacing: 0.02em;

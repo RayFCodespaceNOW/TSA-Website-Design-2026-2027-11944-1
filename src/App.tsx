@@ -239,21 +239,6 @@ function Overview({ go }: { go: (page: Page) => void }) {
           <img src={images.mars} alt="Curiosity's view of rows of rocks and Mount Sharp on Mars" />
           <div className="hero-grid" />
           <div className="target-ring" />
-          <span className="visual-data top">
-            Target // Mars
-            <br />
-            Range 225M km
-          </span>
-          <span className="visual-data bottom">
-            Orbital insertion
-            <br />
-            Vector nominal
-          </span>
-          <div className="hero-caption">
-            <span>01</span>
-            <p>Destination profile</p>
-            <b>The red planet</b>
-          </div>
         </div>
       </section>
 
@@ -623,10 +608,6 @@ function Spacecraft({ go }: { go: (page: Page) => void }) {
         image={images.planet}
         imageAlt="Artist's concept of NASA's Curiosity spacecraft approaching Mars"
       />
-      <div className="disclaimer wrap">
-        <span>Concept note</span>
-        <p>This conceptual diagram is not an actual spacecraft design.</p>
-      </div>
       <section className="systems-section wrap">
         <SectionTitle
           kicker="Spacecraft Components"
