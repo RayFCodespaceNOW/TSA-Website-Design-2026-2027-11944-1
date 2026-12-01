@@ -57,6 +57,13 @@ const images = {
     "https://images-assets.nasa.gov/image/PIA17948/PIA17948~orig.jpg",
   planet:
     "https://images-assets.nasa.gov/image/PIA14832/PIA14832~large.jpg",
+  spacecraft: "/aurora-spacecraft.png",
+  disciplines: {
+    science: "/DNA.png",
+    engineering: "/Cogwheel.png",
+    medicine: "/Staff.png",
+    leadership: "/Compass.png",
+  },
   terrain:
     "https://images-assets.nasa.gov/image/PIA17948/PIA17948~orig.jpg",
   community:
@@ -74,20 +81,8 @@ function Arrow({ back = false }: { back?: boolean }) {
 function Logo() {
   return (
     <span className="logo" aria-hidden="true">
-      <i />
-      <b />
-      <em />
+      <img src="/Logo.png" alt="" />
     </span>
-  );
-}
-
-function Kicker({ children, index }: { children: React.ReactNode; index: string }) {
-  return (
-    <div className="kicker">
-      <span>{index}</span>
-      <i />
-      {children}
-    </div>
   );
 }
 
@@ -104,7 +99,6 @@ function SectionTitle({
 }) {
   return (
     <header className="section-title">
-      <Kicker index={index}>{kicker}</Kicker>
       <h2>{title}</h2>
       {intro && <p>{intro}</p>}
     </header>
@@ -123,43 +117,13 @@ function PageLinks({
   return (
     <div className="page-links wrap">
       <button onClick={() => go(previous.id)}>
-        <Arrow back /> <span>Previous</span>
+        <span>Previous</span>
         <b>{previous.label}</b>
       </button>
       <button onClick={() => go(next.id)}>
         <span>Continue</span>
         <b>{next.label}</b>
       </button>
-    </div>
-  );
-}
-
-function OrbitDiagram() {
-  return (
-    <div className="orbit-diagram" role="img" aria-labelledby="orbit-title orbit-description">
-      <span id="orbit-title" className="sr-only">
-      Top-down map of the inner solar system with a simplified Earth-to-Mars path
-      </span>
-      <span id="orbit-description" className="sr-only">
-        The Sun is at the center. Around it are the orbits of Mercury, Venus, Earth and Mars. A
-        dashed curve leaves Earth's orbit on the left, swings around the Sun, and meets Mars's
-        orbit on the right, where Mars will be when the spacecraft arrives. A second, solid Mars
-        shows where the planet is at launch.
-      </span>
-      <div className="orbit o-mercury" />
-      <div className="orbit o-venus" />
-      <div className="orbit o-earth" />
-      <div className="orbit o-mars" />
-      <span className="sun" />
-      <span className="planet mercury" />
-      <span className="planet venus" />
-      <span className="planet earth" />
-      <span className="planet mars" />
-      <span className="planet mars launch" />
-      <svg className="flight-path" viewBox="0 0 700 360" preserveAspectRatio="none">
-        <path d="M145 238 C265 40 480 52 594 175" />
-      </svg>
-      <span className="path-label">AURORA transfer · energy-efficient path</span>
     </div>
   );
 }
@@ -172,48 +136,15 @@ function Overview({ go }: { go: (page: Page) => void }) {
     ["04", "Width", "6,794 km", "About half the width of Earth."],
     ["05", "One Mars year", "687 days", "A little under two Earth years."],
   ];
-  const paths: { id: Page; no: string; title: string; text: string }[] = [
-    {
-      id: "mission",
-      no: "01",
-      title: "Mission",
-      text: "Goals, a timeline from launch to return, and a planner where you set the length of the trip.",
-    },
-    {
-      id: "spacecraft",
-      no: "02",
-      title: "Spacecraft",
-      text: "An interactive diagram of the six systems that keep four people alive.",
-    },
-    {
-      id: "crew",
-      no: "03",
-      title: "Crew",
-      text: "Meet the four fictional crew members and the jobs they would do.",
-    },
-    {
-      id: "research",
-      no: "04",
-      title: "Research",
-      text: "Questions about Mars and what we still need to learn.",
-    },
-    {
-      id: "community",
-      no: "05",
-      title: "Community",
-      text: "Sample school projects and ideas for sharing Mars exploration with a classroom, and the new generation.",
-    },
-  ];
 
   return (
     <>
       <section className="hero wrap">
         <div className="hero-copy">
-          <Kicker index="001">A fictional Mars mission</Kicker>
           <h1>
-            Four people. One planet.
+            Four people, one planet, 
             <br />
-            <span>Hundreds of days from home.</span>
+            <span>and hundreds of days from home.</span>
           </h1>
           <p className="hero-lead">
             Almost 1 year, a crewed mission of 4, hoping to land on Mars.
@@ -230,27 +161,9 @@ function Overview({ go }: { go: (page: Page) => void }) {
               Explore the spacecraft <Arrow />
             </button>
           </div>
-          <div className="mission-stamp">
-            <span>AURORA</span>
-            <b>Mission concept</b>
-          </div>
         </div>
         <div className="hero-visual">
           <img src={images.mars} alt="Curiosity's view of rows of rocks and Mount Sharp on Mars" />
-          <div className="hero-grid" />
-          <div className="target-ring" />
-        </div>
-      </section>
-
-      <section className="orbit-section">
-        <div className="wrap split-heading">
-          <SectionTitle
-            kicker="Flight architecture"
-            index="01"
-            title="A path across the inner solar system."
-            intro="Here's a top-down view of our solar system. The dashed line is a simplified, energy-efficient path for the AURORA mission. Planets are not to scale."
-          />
-          <OrbitDiagram />
         </div>
       </section>
 
@@ -262,11 +175,17 @@ function Overview({ go }: { go: (page: Page) => void }) {
           intro="Science, Engineering, Medicine, and Leadership all contribute to a successful space exploration and research mission"
         />
         <div className="discipline-row">
-          {["Science", "Engineering", "Medicine", "Leadership"].map((item, i) => (
-            <article key={item}>
-              <span>0{i + 1}</span>
-              <div className={`discipline-symbol d${i + 1}`} />
-              <h3>{item}</h3>
+          {[
+            { name: "Science", image: images.disciplines.science },
+            { name: "Engineering", image: images.disciplines.engineering },
+            { name: "Medicine", image: images.disciplines.medicine },
+            { name: "Leadership", image: images.disciplines.leadership },
+          ].map((item) => (
+            <article key={item.name}>
+              <div className="discipline-symbol">
+                <img src={item.image} alt="" />
+              </div>
+              <h3>{item.name}</h3>
             </article>
           ))}
         </div>
@@ -283,7 +202,6 @@ function Overview({ go }: { go: (page: Page) => void }) {
           <div className="facts-grid">
             {facts.map(([no, label, value, note]) => (
               <article key={no}>
-                <span>{no}</span>
                 <h3>{label}</h3>
                 <strong>{value}</strong>
                 <p>{note}</p>
@@ -296,21 +214,6 @@ function Overview({ go }: { go: (page: Page) => void }) {
         </div>
       </section>
 
-      <section className="choose-path wrap">
-        <SectionTitle kicker="Choose a path" index="04" title="Where would you like to start?" />
-        <div className="path-grid">
-          {paths.map((path) => (
-            <button key={path.id} onClick={() => go(path.id)}>
-              <span>{path.no}</span>
-              <div>
-                <h3>{path.title}</h3>
-                <p>{path.text}</p>
-              </div>
-              <Arrow />
-            </button>
-          ))}
-        </div>
-      </section>
     </>
   );
 }
@@ -363,16 +266,15 @@ function Mission({ go }: { go: (page: Page) => void }) {
         image={images.planet}
         imageAlt="Artist's concept of NASA's Curiosity spacecraft approaching Mars"
       />
-      <section className="content-section wrap two-col">
+      <section className="content-section wrap mission-goals">
         <SectionTitle kicker="Goals and limits" index="01" title="What we try to do" />
         <div className="number-list">
           {[
             "Land four people on Mars, let them work there, and bring them home safely.",
             "Study Mars’s rocks and ice to learn whether the planet was ever habitable.",
             "Test how people, machines and teamwork cope with long distance.",
-          ].map((text, i) => (
+          ].map((text) => (
             <p key={text}>
-              <span>0{i + 1}</span>
               {text}
             </p>
           ))}
@@ -389,9 +291,8 @@ function Mission({ go }: { go: (page: Page) => void }) {
         <div className="wrap">
           <SectionTitle kicker="Mission timeline" index="02" title="From launch pad to home" />
           <div className="timeline">
-            {timeline.map((item, i) => (
+            {timeline.map((item) => (
               <article key={item.stage}>
-                <span className="timeline-no">0{i + 1}</span>
                 <div>
                   <small>{item.stage}</small>
                   <h3>{item.title}</h3>
@@ -414,71 +315,53 @@ function Mission({ go }: { go: (page: Page) => void }) {
           intro="Choose a route and a stay on Mars. The planner adds up how long the crew would be away from Earth."
         />
         <div className="planner-grid">
-          <div className="planner-controls">
-            <label>Route (each way)</label>
-            <button className={fast ? "selected" : ""} onClick={() => setFast(true)}>
-              <span>Faster route</span>
-              <b>about 180 days</b>
-              <p>Matches the fast trajectory in a NASA planning study. Needs more fuel.</p>
-            </button>
-            <button className={!fast ? "selected" : ""} onClick={() => setFast(false)}>
-              <span>Slower route</span>
-              <b>about 260 days</b>
-              <p>A round number we chose to show the trade-off. Uses less fuel.</p>
-            </button>
-            <div className="fuel-key">
-              <b>Fuel consumption</b>
-              <p>
-                Relative fuel use for each route; exact amounts depend on spacecraft design and
-                mission details.
-              </p>
-              <span>
-                Faster route <i className="fuel high" />
-              </span>
-              <span>
-                Slower route <i className="fuel low" />
-              </span>
+          <fieldset className="planner-controls">
+            <legend>Travel time (each way)</legend>
+            <div className="route-options">
+              <label className={`route-choice ${fast ? "selected" : ""}`}>
+                <input
+                  type="radio"
+                  name="route"
+                  checked={fast}
+                  onChange={() => setFast(true)}
+                />
+                <span>180 days · faster</span>
+              </label>
+              <label className={`route-choice ${!fast ? "selected" : ""}`}>
+                <input
+                  type="radio"
+                  name="route"
+                  checked={!fast}
+                  onChange={() => setFast(false)}
+                />
+                <span>260 days · slower</span>
+              </label>
             </div>
-            <label htmlFor="stay">Time on Mars: {stay} days</label>
-            <input
-              id="stay"
-              type="range"
-              min="30"
-              max="500"
-              step="10"
-              value={stay}
-              onChange={(event) => setStay(Number(event.target.value))}
-            />
-          </div>
+            <div className="stay-control">
+              <label htmlFor="stay">
+                Time on Mars <output>{stay} days</output>
+              </label>
+              <input
+                id="stay"
+                type="range"
+                min="30"
+                max="500"
+                step="10"
+                value={stay}
+                onChange={(event) => setStay(Number(event.target.value))}
+              />
+            </div>
+          </fieldset>
           <div className="planner-result">
-            <span>Estimated mission duration</span>
-            <div className="duration">
+            <h3>Estimated time away</h3>
+            <p className="planner-total" aria-live="polite">
               <strong>{total}</strong>
-              <b>days total</b>
-            </div>
-            <div className="duration-grid">
-              <p>
-                <strong>{transit}</strong>
-                days outbound
-              </p>
-              <p>
-                <strong>{stay}</strong>
-                days on Mars
-              </p>
-              <p>
-                <strong>{transit}</strong>
-                days return
-              </p>
-              <p>
-                <strong>{(total / 30.44).toFixed(1)}</strong>
-                months total
-              </p>
-            </div>
-            <p>A middle-length stay balances research time against time away from Earth.</p>
-            <small>
-              Limits: this model assumes the return takes as long as the outbound trip and ignores
-              planet alignment, so it is a teaching tool, not a flight plan.
-            </small>
+              <span>days</span>
+            </p>
+            <p className="planner-breakdown">
+              {transit} days outbound + {stay} days on Mars + {transit} days return
+            </p>
+            <small>Assumes the return trip takes as long as the outbound trip.</small>
           </div>
         </div>
       </section>
@@ -510,12 +393,10 @@ function InteriorHero({
     <section className="interior-hero">
       <div className="wrap">
         <div>
-          <Kicker index={index}>{kicker}</Kicker>
           <h1>{title}</h1>
           <p>{text}</p>
         </div>
         <img src={image} alt={imageAlt} />
-        <span className="hero-index">{index} / 07</span>
       </div>
     </section>
   );
@@ -523,71 +404,62 @@ function InteriorHero({
 
 const systems = [
   {
-    name: "Landing System",
-    short: "Landing module",
-    lead: "Safely directs the crew from space orbit down to the surface",
-    body: "The atmosphere on Mars is thin, mostly consisting of carbon dioxide and argon. During entry to the planet, your spaceship heats up making it one of many unsolved problems of landing a spacecraft.",
-  },
-  {
-    name: "Crew habitat",
-    short: "Crew habitat",
-    lead: "Where the four people live, eat, exercise and work on the way to Mars.",
-    body: "Long exposure to a weightless environment can weaken muscles and bones. To avoid this, exercise daily is key to keeping the crew healthy.",
-  },
-  {
-    name: "Radiation shelter",
-    short: "Radiation shield",
-    lead: "A shelter built to withstand solar storms to keep the crew safe.",
-    body: "Radiation outside Earth’s field is dangerous with high exposure. Solutions are still being researched.",
-  },
-  {
     name: "Supply module",
-    short: "Supply module",
     lead: "Stores essential needs like food, repair parts, and water.",
     body: "Launching spacecrafts is expensive, so the crew needs to save and recycle essential items they can’t get during their journey.",
   },
   {
-    name: "Propulsion System",
-    short: "Propulsion system",
-    lead: "Launches the spacecraft out of Earth's orbit towards Mars using powerful thrusters.",
-    body: "Space exploration agencies have researched multiple engine types. AURORA does not choose one, because that needs engineering analysis and testing.",
+    name: "Crew habitat",
+    lead: "Where the four people live, eat, exercise and work on the way to Mars.",
+    body: "Long exposure to a weightless environment can weaken muscles and bones. To avoid this, exercise daily is key to keeping the crew healthy.",
   },
   {
     name: "Solar arrays",
-    short: "Solar arrays",
     lead: "Converts sunlight into renewable energy for equipment, lights, and vitals.",
     body: "Mars is approximately 1.5 times farther from the Sun than Earth. This creates large dust storms and scattered debris.",
+  },
+  {
+    name: "Radiation shelter",
+    lead: "A shelter built to withstand solar storms to keep the crew safe.",
+    body: "Radiation outside Earth’s field is dangerous with high exposure. Solutions are still being researched.",
+  },
+  {
+    name: "Landing System",
+    lead: "Safely directs the crew from space orbit down to the surface",
+    body: "The atmosphere on Mars is thin, mostly consisting of carbon dioxide and argon. During entry to the planet, your spaceship heats up making it one of many unsolved problems of landing a spacecraft.",
+  },
+  {
+    name: "Propulsion System",
+    lead: "Launches the spacecraft out of Earth's orbit towards Mars using powerful thrusters.",
+    body: "Space exploration agencies have researched multiple engine types. AURORA does not choose one, because that needs engineering analysis and testing.",
   },
 ];
 
 function SpacecraftDiagram({
   active,
-  select,
+  jumpTo,
 }: {
   active: number;
-  select: (value: number) => void;
+  jumpTo: (index: number) => void;
 }) {
   return (
     <div
       className="ship-diagram"
       role="group"
-      aria-label="A side view of a typical Mars spacecraft with six labeled parts: Landing module at the front, crew habitat, radiation shelter, supply module, propulsion system, and solar arrays along the top-side and bottom-side. The same information is in the list next to this diagram."
+      aria-label="A side view of a typical Mars spacecraft with six labeled systems: supply module, crew habitat, solar arrays, radiation shelter, landing system, and propulsion system. Use the numbered buttons to jump to each component's details."
     >
-      <div className="solar-array top-array" />
-      <div className="solar-array bottom-array" />
-      <div className="ship-body">
-        <span className="nose" />
-        <span className="module m-hab" />
-        <span className="module m-shelter" />
-        <span className="module m-supply" />
-        <span className="engine" />
+      <div className="ship-graphic" aria-hidden="true">
+        <img src="/aurora-spacecraft.png" alt="" />
       </div>
+      <svg className="shield-coverage" viewBox="0 0 180 24" aria-hidden="true">
+        <path d="M72 12H12m0 0 8-7m-8 7 8 7M108 12h60m0 0-8-7m8 7-8 7" />
+      </svg>
       {systems.map((system, i) => (
         <button
           key={system.name}
           className={`ship-pin pin-${i + 1} ${active === i ? "active" : ""}`}
-          onClick={() => select(i)}
-          aria-label={`View ${system.name}`}
+          onClick={() => jumpTo(i)}
+          aria-label={`View ${system.name} details`}
         >
           {i + 1}
         </button>
@@ -598,6 +470,38 @@ function SpacecraftDiagram({
 
 function Spacecraft({ go }: { go: (page: Page) => void }) {
   const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-system-card]"));
+    if (!cards.length) return;
+
+    let frame = 0;
+    const updateActiveCard = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const activationLine = window.innerHeight * 0.45;
+        const cardAtActivationLine = cards.find((card) => {
+          const { top, bottom } = card.getBoundingClientRect();
+          return top <= activationLine && bottom > activationLine;
+        });
+        const passed = cards.filter((card) => card.getBoundingClientRect().top <= activationLine);
+        const activeCard = cardAtActivationLine ?? passed[passed.length - 1] ?? cards[0];
+        const nextIndex = Number(activeCard.dataset.systemCard);
+
+        setActive((current) => (current === nextIndex ? current : nextIndex));
+      });
+    };
+
+    window.addEventListener("scroll", updateActiveCard, { passive: true });
+    window.addEventListener("resize", updateActiveCard);
+    updateActiveCard();
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", updateActiveCard);
+      window.removeEventListener("resize", updateActiveCard);
+    };
+  }, []);
+
   return (
     <>
       <InteriorHero
@@ -605,8 +509,8 @@ function Spacecraft({ go }: { go: (page: Page) => void }) {
         kicker="Technology"
         title="Connected systems, distinct roles"
         text="A human Mars mission would depend on reliable transportation, life support, communications, surface systems and a return capability. This concept explores those roles without specifying a real vehicle."
-        image={images.planet}
-        imageAlt="Artist's concept of NASA's Curiosity spacecraft approaching Mars"
+        image={images.spacecraft}
+        imageAlt="Illustration of the AURORA spacecraft concept"
       />
       <section className="systems-section wrap">
         <SectionTitle
@@ -615,31 +519,33 @@ function Spacecraft({ go }: { go: (page: Page) => void }) {
           title="Six systems. One mission."
           intro="A rough sketch, not to scale or an engineering design."
         />
-        <div className="systems-interface">
-          <SpacecraftDiagram active={active} select={setActive} />
-          <div className="system-panel">
-            <span>0{active + 1} / 06</span>
-            <small>{systems[active].short}</small>
-            <h3>{systems[active].name}</h3>
-            <strong>{systems[active].lead}</strong>
-            <p>{systems[active].body}</p>
+        <div className="spacecraft-explorer">
+          <SpacecraftDiagram
+            active={active}
+            jumpTo={(index) => {
+              setActive(index);
+              document
+                .getElementById(`spacecraft-system-${index + 1}`)
+                ?.scrollIntoView({ behavior: "smooth", block: "center" });
+            }}
+          />
+          <div className="system-card-grid">
+            {systems.map((system, i) => (
+              <article
+                key={system.name}
+                className="system-card"
+                id={`spacecraft-system-${i + 1}`}
+                data-system-card={i}
+              >
+                <h3>{system.name}</h3>
+                <strong>{system.lead}</strong>
+                <p>{system.body}</p>
+              </article>
+            ))}
           </div>
         </div>
-        <div className="system-tabs">
-          {systems.map((system, i) => (
-            <button
-              key={system.name}
-              className={active === i ? "active" : ""}
-              onClick={() => setActive(i)}
-            >
-              <span>0{i + 1}</span>
-              {system.short}
-            </button>
-          ))}
-        </div>
         <p className="source-note">
-          NASA/JPL-Caltech, PIA 14832 — Artist’s concept of Curiosity approaching Mars. This depicts
-          a robotic mission, not the AURORA spacecraft shown below. NASA image record.
+          AURORA spacecraft concept illustration. Used as a visual reference for this fictional mission.
         </p>
       </section>
       <PageLinks
@@ -707,7 +613,6 @@ function Crew({ go }: { go: (page: Page) => void }) {
                 <i />
               </div>
               <div className="crew-id">
-                <span>Crew 0{i + 1}</span>
                 <b>{person.role}</b>
               </div>
               <h3>{person.name}</h3>
@@ -719,7 +624,6 @@ function Crew({ go }: { go: (page: Page) => void }) {
       </section>
       <section className="expertise-banner">
         <div className="wrap">
-          <Kicker index="02">Team architecture</Kicker>
           <h2>Several Skill Sets Are Required.</h2>
           <p>
             A Mars team would need science, medicine, piloting, and engineering experience and
@@ -775,9 +679,8 @@ function Research({ go }: { go: (page: Page) => void }) {
       <section className="research-section wrap">
         <SectionTitle kicker="Want More Information?" index="01" title="Open questions" />
         <div className="question-list">
-          {researchQuestions.map(([title, text], i) => (
+          {researchQuestions.map(([title, text]) => (
             <article key={title}>
-              <span>0{i + 1}</span>
               <div>
                 <h3>{title}</h3>
                 <p>{text}</p>
@@ -793,7 +696,6 @@ function Research({ go }: { go: (page: Page) => void }) {
       <section className="research-principles">
         <div className="wrap principles-grid">
           <article>
-            <span>01</span>
             <h3>Make evidence traceable</h3>
             <p>
               Clear methods, accessible data and careful citations help readers assess scientific
@@ -805,7 +707,6 @@ function Research({ go }: { go: (page: Page) => void }) {
             </small>
           </article>
           <article>
-            <span>02</span>
             <h3>Exploration has real trade-offs</h3>
             <p>
               Human spaceflight involves significant technical, financial and health risks.
@@ -878,10 +779,9 @@ function Community({ go }: { go: (page: Page) => void }) {
           intro="These are made-up example posts to show how a future school or community showcase could look. The artwork is illustrative, not submitted by real students."
         />
         <div className="gallery-grid">
-          {gallery.map((item, i) => (
+          {gallery.map((item) => (
             <article key={item.title}>
               <div className={`sketch ${item.className}`} role="img" aria-label={item.alt}>
-                <span>0{i + 1}</span>
                 <i />
               </div>
               <small>{item.type}</small>
@@ -900,7 +800,6 @@ function Community({ go }: { go: (page: Page) => void }) {
           />
           <div className="classroom-steps">
             <article>
-              <span>01</span>
               <h3>Start small</h3>
               <p>
                 Ask a teacher whether one class would like to try a short drawing or design
@@ -909,7 +808,6 @@ function Community({ go }: { go: (page: Page) => void }) {
               </p>
             </article>
             <article>
-              <span>02</span>
               <h3>Make a classroom gallery</h3>
               <p>
                 Display the work at school first. If the school and families approve sharing it,
@@ -954,7 +852,6 @@ function Reference({ go }: { go: (page: Page) => void }) {
       />
       <section className="reference-section wrap">
         <div className="reference-block">
-          <Kicker index="01">Sources for facts</Kicker>
           <h2>Fact-checkable sources</h2>
           <p>Facts are summarized in our own words. The mission concept and schedule are fictional.</p>
           <article>
@@ -995,7 +892,6 @@ function Reference({ go }: { go: (page: Page) => void }) {
           </article>
         </div>
         <div className="reference-block">
-          <Kicker index="02">Images, fonts and media</Kicker>
           <h2>Source and rights</h2>
           <div className="credit-table">
             <div className="table-head">
@@ -1067,7 +963,6 @@ function Reference({ go }: { go: (page: Page) => void }) {
           </p>
         </div>
         <div className="reference-block">
-          <Kicker index="03">How the site is built</Kicker>
           <h2>Project notes</h2>
           <p>
             The site uses React, TypeScript, CSS and JavaScript. NASA archive images load directly
