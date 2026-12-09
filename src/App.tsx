@@ -23,7 +23,7 @@ const meta: Record<Page, { title: string; description: string }> = {
   mission: {
     title: `Mission | ${projectName}`,
     description:
-      "The goals, timeline and trip-length planner for AURORA-1, a fictional crewed mission to Mars.",
+      "The goals and timeline for AURORA-1, a fictional crewed mission to Mars.",
   },
   spacecraft: {
     title: `Spacecraft | ${projectName}`,
@@ -52,22 +52,19 @@ const meta: Record<Page, { title: string; description: string }> = {
 };
 
 const images = {
-  mars: "https://images-assets.nasa.gov/image/PIA17948/PIA17948~orig.jpg",
-  surface:
-    "https://images-assets.nasa.gov/image/PIA17948/PIA17948~orig.jpg",
-  planet:
-    "https://images-assets.nasa.gov/image/PIA14832/PIA14832~large.jpg",
-  spacecraft: "/aurora-spacecraft.png",
+  mars: "/images/PIA17948.jpg",
+  surface: "/images/PIA13185~orig.jpg",
+  planet: "/images/PIA14832.jpg",
+  overview: "/images/PIA24127~orig.jpg",
+  spacecraft: "/images/aurora-spacecraft.png",
   disciplines: {
-    science: "/DNA.png",
-    engineering: "/Cogwheel.png",
-    medicine: "/Staff.png",
-    leadership: "/Compass.png",
+    science: "/images/DNA.png",
+    engineering: "/images/Cogwheel.png",
+    medicine: "/images/Staff.png",
+    leadership: "/images/Compass.png",
   },
-  terrain:
-    "https://images-assets.nasa.gov/image/PIA17948/PIA17948~orig.jpg",
-  community:
-    "https://images-assets.nasa.gov/image/PIA20602/PIA20602~medium.jpg",
+  terrain: "/images/PIA12194~orig.jpg",
+  community: "/images/PIA20602.jpg",
 };
 
 function Arrow({ back = false }: { back?: boolean }) {
@@ -81,7 +78,7 @@ function Arrow({ back = false }: { back?: boolean }) {
 function Logo() {
   return (
     <span className="logo" aria-hidden="true">
-      <img src="/Logo.png" alt="" />
+      <img src="/images/Logo.png" alt="" />
     </span>
   );
 }
@@ -117,11 +114,9 @@ function PageLinks({
   return (
     <div className="page-links wrap">
       <button onClick={() => go(previous.id)}>
-        <span>Previous</span>
         <b>{previous.label}</b>
       </button>
       <button onClick={() => go(next.id)}>
-        <span>Continue</span>
         <b>{next.label}</b>
       </button>
     </div>
@@ -142,28 +137,22 @@ function Overview({ go }: { go: (page: Page) => void }) {
       <section className="hero wrap">
         <div className="hero-copy">
           <h1>
-            Four people, one planet, 
+            Four people, one planet,
             <br />
-            <span>and hundreds of days from home.</span>
+            <span>hundreds of days from home.</span>
           </h1>
-          <p className="hero-lead">
-            Almost 1 year, a crewed mission of 4, hoping to land on Mars.
-          </p>
-          <p className="hero-body">
-            It takes a lot of work to send a crew to and from Mars. Follow AURORA as we break
-            boundaries.
-          </p>
+          <p className="hero-body">A fictional crewed mission to Mars.</p>
           <div className="hero-actions">
             <button className="primary-btn" onClick={() => go("mission")}>
               Explore the mission <Arrow />
             </button>
-            <button className="quiet-btn" onClick={() => go("spacecraft")}>
-              Explore the spacecraft <Arrow />
-            </button>
           </div>
         </div>
         <div className="hero-visual">
-          <img src={images.mars} alt="Curiosity's view of rows of rocks and Mount Sharp on Mars" />
+          <img
+            src={images.overview}
+            alt="NASA's Perseverance rover and Ingenuity helicopter on Mars"
+          />
         </div>
       </section>
 
@@ -209,7 +198,7 @@ function Overview({ go }: { go: (page: Page) => void }) {
             ))}
           </div>
           <p className="source-note">
-            NASA/JPL-Caltech, PIA 17948 — Martian landscape with rocks (stereo). NASA image record.
+            NASA/JPL-Caltech, PIA 24127 — Perseverance and Ingenuity on Mars. NASA image record.
           </p>
         </div>
       </section>
@@ -252,10 +241,6 @@ const timeline = [
 ];
 
 function Mission({ go }: { go: (page: Page) => void }) {
-  const [fast, setFast] = useState(true);
-  const [stay, setStay] = useState(30);
-  const transit = fast ? 180 : 260;
-  const total = transit * 2 + stay;
   return (
     <>
       <InteriorHero
@@ -300,68 +285,6 @@ function Mission({ go }: { go: (page: Page) => void }) {
                 </div>
               </article>
             ))}
-          </div>
-          <p className="source-note">
-            NASA/JPL-Caltech, PIA 14832 — Artist’s concept of Curiosity approaching Mars. This
-            depicts a robotic mission, not AURORA. NASA image record.
-          </p>
-        </div>
-      </section>
-      <section className="planner wrap">
-        <SectionTitle
-          kicker="Try it"
-          index="03"
-          title="Trip-length planner"
-          intro="Choose a route and a stay on Mars. The planner adds up how long the crew would be away from Earth."
-        />
-        <div className="planner-grid">
-          <fieldset className="planner-controls">
-            <legend>Travel time (each way)</legend>
-            <div className="route-options">
-              <label className={`route-choice ${fast ? "selected" : ""}`}>
-                <input
-                  type="radio"
-                  name="route"
-                  checked={fast}
-                  onChange={() => setFast(true)}
-                />
-                <span>180 days · faster</span>
-              </label>
-              <label className={`route-choice ${!fast ? "selected" : ""}`}>
-                <input
-                  type="radio"
-                  name="route"
-                  checked={!fast}
-                  onChange={() => setFast(false)}
-                />
-                <span>260 days · slower</span>
-              </label>
-            </div>
-            <div className="stay-control">
-              <label htmlFor="stay">
-                Time on Mars <output>{stay} days</output>
-              </label>
-              <input
-                id="stay"
-                type="range"
-                min="30"
-                max="500"
-                step="10"
-                value={stay}
-                onChange={(event) => setStay(Number(event.target.value))}
-              />
-            </div>
-          </fieldset>
-          <div className="planner-result">
-            <h3>Estimated time away</h3>
-            <p className="planner-total" aria-live="polite">
-              <strong>{total}</strong>
-              <span>days</span>
-            </p>
-            <p className="planner-breakdown">
-              {transit} days outbound + {stay} days on Mars + {transit} days return
-            </p>
-            <small>Assumes the return trip takes as long as the outbound trip.</small>
           </div>
         </div>
       </section>
@@ -449,7 +372,7 @@ function SpacecraftDiagram({
       aria-label="A side view of a typical Mars spacecraft with six labeled systems: supply module, crew habitat, solar arrays, radiation shelter, landing system, and propulsion system. Use the numbered buttons to jump to each component's details."
     >
       <div className="ship-graphic" aria-hidden="true">
-        <img src="/aurora-spacecraft.png" alt="" />
+        <img src="/images/aurora-spacecraft.png" alt="" />
       </div>
       <svg className="shield-coverage" viewBox="0 0 180 24" aria-hidden="true">
         <path d="M72 12H12m0 0 8-7m-8 7 8 7M108 12h60m0 0-8-7m8 7-8 7" />
@@ -597,7 +520,7 @@ function Crew({ go }: { go: (page: Page) => void }) {
         title="The four who would go"
         text="Real expeditions succeed when people and machines work together. These crew members are fictional, and each represents a skill set a Mars mission would need."
         image={images.terrain}
-        imageAlt="Curiosity's view of rows of rocks and Mount Sharp on Mars"
+        imageAlt="Layered Martian terrain in NASA image PIA 12194"
       />
       <section className="crew-section wrap">
         <SectionTitle
@@ -622,23 +545,10 @@ function Crew({ go }: { go: (page: Page) => void }) {
           ))}
         </div>
       </section>
-      <section className="expertise-banner">
-        <div className="wrap">
-          <h2>Several Skill Sets Are Required.</h2>
-          <p>
-            A Mars team would need science, medicine, piloting, and engineering experience and
-            practice to be a successful team under high pressure situations.
-          </p>
-          <small>
-            These profiles are fictional and do not represent any astronauts or selected people
-          </small>
-        </div>
-      </section>
       <div className="wrap">
         <p className="source-note">
-          NASA/JPL-Caltech, PIA 17948 — A view of the Mars landscape from the Curiosity mission.
-          This is a real NASA rover image, not a portrait of AURORA’s fictional crew. NASA image
-          record.
+          NASA image PIA 12194 — Layered Martian terrain. This is a real Mars image, not a portrait
+          of AURORA’s fictional crew. See the Reference page for the image record.
         </p>
       </div>
       <PageLinks
@@ -674,7 +584,7 @@ function Research({ go }: { go: (page: Page) => void }) {
         title="What we still want to know"
         text="Mars still has unsolved mysteries. Here are a few questions worth investigating."
         image={images.surface}
-        imageAlt="Curiosity's view of rows of rocks and Mount Sharp on Mars"
+        imageAlt="Patterned Martian terrain in NASA image PIA 13185"
       />
       <section className="research-section wrap">
         <SectionTitle kicker="Want More Information?" index="01" title="Open questions" />
@@ -689,8 +599,8 @@ function Research({ go }: { go: (page: Page) => void }) {
           ))}
         </div>
         <p className="source-note">
-          NASA/JPL-Caltech, PIA 17948 — Martian landscape with rock rows and Mount Sharp (stereo).
-          NASA image record.
+          NASA image PIA 13185 — Patterned Martian terrain. See the Reference page for the image
+          record.
         </p>
       </section>
       <section className="research-principles">
@@ -922,13 +832,31 @@ function Reference({ go }: { go: (page: Page) => void }) {
               ],
               [
                 "Martian Landscape With Rock Rows and Mount Sharp (Stereo), PIA 17948",
-                "Overview, Crew, Research, Reference",
+                "Reference",
                 "NASA/JPL-Caltech. NASA image record.",
                 "https://images.nasa.gov/details/PIA17948",
               ],
               [
+                "Perseverance and Ingenuity on Mars, PIA 24127",
+                "Overview",
+                "NASA/JPL-Caltech. NASA image record.",
+                "https://images.nasa.gov/details/PIA24127",
+              ],
+              [
+                "Layered Martian Terrain, PIA 12194",
+                "Crew",
+                "NASA. NASA image record.",
+                "https://images.nasa.gov/details/PIA12194",
+              ],
+              [
+                "Patterned Martian Terrain, PIA 13185",
+                "Research",
+                "NASA. NASA image record.",
+                "https://images.nasa.gov/details/PIA13185",
+              ],
+              [
                 "Curiosity Approaching Mars, Artist’s Concept, PIA 14832",
-                "Mission, Spacecraft",
+                "Mission",
                 "NASA/JPL-Caltech. NASA image record.",
                 "https://images.nasa.gov/details/PIA14832",
               ],
@@ -1048,20 +976,18 @@ function App() {
             <Logo />
             <span>AURORA</span>
           </button>
-          <div className="mission-status">
-            <i />
-            A fictional <span>Mars mission</span>
-          </div>
           <nav className={menuOpen ? "open" : ""} aria-label="Primary navigation">
-            {pages.map((item) => (
-              <button
-                key={item.id}
-                className={page === item.id ? "active" : ""}
-                onClick={() => go(item.id)}
-              >
-                {item.label}
-              </button>
-            ))}
+            {pages
+              .filter((item) => item.id !== "overview")
+              .map((item) => (
+                <button
+                  key={item.id}
+                  className={page === item.id ? "active" : ""}
+                  onClick={() => go(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
           </nav>
           <button
             className="menu-button"
