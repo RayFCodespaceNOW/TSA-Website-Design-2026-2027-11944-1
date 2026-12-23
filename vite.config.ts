@@ -9,7 +9,7 @@ const host = process.env.HOST || "0.0.0.0";
 const port = Number(process.env.PORT || 8443);
 
 export default defineConfig({
-  base: "/",
+  base: "./",
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
