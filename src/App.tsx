@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
+// Resolve files in /public using Vite's configured base path (works on GitHub Pages).
+const asset = (path: string) => `${import.meta.env.BASE_URL}${path}`;
+
 type Page = "overview" | "mission" | "spacecraft" | "crew" | "research" | "reference";
 
 const projectName = "Technology Student Association Website Design 2026-27";
@@ -42,21 +45,21 @@ const meta: Record<Page, { title: string; description: string }> = {
 };
 
 const images = {
-  mars: "/images/PIA17948.jpg",
-  surface: "/images/PIA13185~orig.jpg",
-  planet: "/images/PIA14832.jpg",
-  overview: "/images/PIA24127~orig.jpg",
-  spacecraft: "/images/aurora-spacecraft.png",
+  mars: asset("images/PIA17948.jpg"),
+  surface: asset("images/PIA13185~orig.jpg"),
+  planet: asset("images/PIA14832.jpg"),
+  overview: asset("images/PIA24127~orig.jpg"),
+  spacecraft: asset("images/aurora-spacecraft.png"),
   disciplines: {
-    science: "/images/DNA.png",
-    engineering: "/images/Cogwheel.png",
-    medicine: "/images/Staff.png",
-    leadership: "/images/Compass.png",
+    science: asset("images/DNA.png"),
+    engineering: asset("images/Cogwheel.png"),
+    medicine: asset("images/Staff.png"),
+    leadership: asset("images/Compass.png"),
   },
-  terrain: "/images/PIA12194~orig.jpg",
+  terrain: asset("images/PIA12194~orig.jpg"),
 };
 
-const auroraVideo = "/videos/Aurora.mp4";
+const auroraVideo = asset("videos/Aurora.mp4");
 
 function Arrow({ back = false }: { back?: boolean }) {
   return (
@@ -69,7 +72,7 @@ function Arrow({ back = false }: { back?: boolean }) {
 function Logo() {
   return (
     <span className="logo" aria-hidden="true">
-      <img src="/images/Logo.png" alt="" />
+      <img src={asset("images/Logo.png")} alt="" />
     </span>
   );
 }
@@ -349,7 +352,7 @@ function Overview({ go }: { go: (page: Page) => void }) {
               preload="metadata"
               aria-label="AURORA Mars mission video"
             >
-              <source src="/videos/Aurora.webm" type="video/webm" />
+              <source src={asset("videos/Aurora.webm")} type="video/webm" />
               <source src={auroraVideo} type="video/mp4" />
               Your browser does not support embedded video.
             </video>
@@ -610,7 +613,7 @@ function SpacecraftDiagram({
           }}
           aria-hidden="true"
         >
-          <img src="/images/aurora-spacecraft.png" alt="" />
+          <img src={asset("images/aurora-spacecraft.png")} alt="" />
         </div>
         {systems.map((system, i) => (
           <button
@@ -841,10 +844,10 @@ const crew = [
 
 function OriginEmblem({ index }: { index: number }) {
   const flags = [
-    { src: "/images/flags/Flag_of_Kenya.svg", label: "Kenya flag" },
-    { src: "/images/flags/Flag_of_Japan.svg", label: "Japan flag" },
-    { src: "/images/flags/Flag_of_Mexico.svg", label: "Mexico flag" },
-    { src: "/images/flags/Flag_of_the_United_States.svg", label: "United States flag" },
+    { src: asset("images/flags/Flag_of_Kenya.svg"), label: "Kenya flag" },
+    { src: asset("images/flags/Flag_of_Japan.svg"), label: "Japan flag" },
+    { src: asset("images/flags/Flag_of_Mexico.svg"), label: "Mexico flag" },
+    { src: asset("images/flags/Flag_of_the_United_States.svg"), label: "United States flag" },
   ];
   const flag = flags[index];
 
@@ -983,12 +986,12 @@ function Reference({ go }: { go: (page: Page) => void }) {
         <div className="reference-block">
           <h2>Required documents</h2>
           <p>
-            <a href="/Student-Copyright-Checklist.pdf" target="_blank" rel="noreferrer">
+            <a href={asset("Student-Copyright-Checklist.pdf")} target="_blank" rel="noreferrer">
               Student Copyright Checklist (PDF)
             </a>
           </p>
           <p>
-            <a href="/Work-Log.pdf" target="_blank" rel="noreferrer">
+            <a href={asset("Work-Log.pdf")} target="_blank" rel="noreferrer">
               Work Log (PDF)
             </a>
           </p>
