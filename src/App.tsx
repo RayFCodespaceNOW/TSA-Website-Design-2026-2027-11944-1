@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-type Page = "overview" | "mission" | "spacecraft" | "crew" | "research" | "community" | "reference";
+type Page = "overview" | "mission" | "spacecraft" | "crew" | "research" | "reference";
 
 const projectName = "Technology Student Association Website Design 2026-27";
 
@@ -10,43 +10,34 @@ const pages: { id: Page; label: string }[] = [
   { id: "spacecraft", label: "Spacecraft" },
   { id: "crew", label: "Crew" },
   { id: "research", label: "Research" },
-  { id: "community", label: "Community" },
   { id: "reference", label: "Reference" },
 ];
 
 const meta: Record<Page, { title: string; description: string }> = {
   overview: {
-    title: projectName,
+    title: "AURORA | Crewed Mission to Mars",
     description:
       "AURORA is a fictional concept for a mission to Mars. Explore the imaginary mission, spacecraft, crew and the questions we want to answer.",
   },
   mission: {
-    title: `Mission | ${projectName}`,
-    description: "The goals and timeline for AURORA-1, a fictional crewed mission to Mars.",
+    title: "Mission | AURORA",
+    description: "The goals, timeline and trip-length planner for AURORA-1, a fictional crewed mission to Mars.",
   },
   spacecraft: {
-    title: `Spacecraft | ${projectName}`,
-    description:
-      "Explore the six main systems of the AURORA spacecraft concept through interactive tools.",
+    title: "Spacecraft | AURORA",
+    description: "Picture of the main 6 systems in the AURORA space concept with interactive learning tools.",
   },
   crew: {
-    title: `Crew | ${projectName}`,
-    description:
-      "Meet the four fictional AURORA-1 crew members and the roles a successful Mars mission would need.",
+    title: "Crew | AURORA",
+    description: "Meet the four fictional crew members of AURORA-1 and the roles a real, succesful Mars mission would need.",
   },
   research: {
-    title: `Research | ${projectName}`,
-    description: "Explore six open questions about Mars that the AURORA crew could investigate.",
-  },
-  community: {
-    title: `Community | ${projectName}`,
-    description:
-      "Sample classroom projects that bring Mars exploration to school communities and encourage younger generations to take part.",
+    title: "Research | AURORA",
+    description: "6 open questions about Mars that the AURORA crew could answer.",
   },
   reference: {
-    title: `Reference | ${projectName}`,
-    description:
-      "Fact sources, image credits and project information for Technology Student Association Website Design 2026-27.",
+    title: "Reference | AURORA",
+    description: "Sources, image credits, copyright notes and project documents for the AURORA website.",
   },
 };
 
@@ -63,8 +54,9 @@ const images = {
     leadership: "/images/Compass.png",
   },
   terrain: "/images/PIA12194~orig.jpg",
-  community: "/images/PIA20602.jpg",
 };
+
+const auroraVideo = "/videos/Aurora.mp4";
 
 function Arrow({ back = false }: { back?: boolean }) {
   return (
@@ -182,7 +174,18 @@ function TextEditor({ page }: { page: Page }) {
   };
 
   const resetEdits = () => {
+    const savedEdits = window.localStorage.getItem(storageKey);
+    if (savedEdits) {
+      window.localStorage.setItem(`${storageKey}-backup`, savedEdits);
+    }
     window.localStorage.removeItem(storageKey);
+    window.location.reload();
+  };
+
+  const restoreEdits = () => {
+    const backup = window.localStorage.getItem(`${storageKey}-backup`);
+    if (!backup) return;
+    window.localStorage.setItem(storageKey, backup);
     window.location.reload();
   };
 
@@ -200,6 +203,9 @@ function TextEditor({ page }: { page: Page }) {
           <button type="button" onClick={saveEdits}>Save text</button>
           <button type="button" onClick={resetEdits}>Reset text</button>
         </>
+      )}
+      {window.localStorage.getItem(`${storageKey}-backup`) && (
+        <button type="button" onClick={restoreEdits}>Restore reset text</button>
       )}
       {saved && <span>Saved</span>}
     </div>
@@ -237,6 +243,9 @@ function PageLinks({
 }
 
 function Overview({ go }: { go: (page: Page) => void }) {
+  const heroVideoRef = useRef<HTMLVideoElement>(null);
+  const [heroVideoMuted, setHeroVideoMuted] = useState(true);
+  const [heroVideoVolume, setHeroVideoVolume] = useState(100);
   const facts = [
     ["01", "One Mars day", "24 h 37 min", "Called a “sol.” Close to an Earth day."],
     ["02", "Surface gravity", "3.7 m/s²", "About 38% of what you feel on Earth."],
@@ -245,27 +254,137 @@ function Overview({ go }: { go: (page: Page) => void }) {
     ["05", "One Mars year", "687 days", "A little under two Earth years."],
   ];
 
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+
+    video.muted = true;
+    video.volume = 1;
+    setHeroVideoMuted(true);
+    video.play().catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        if (entry.intersectionRatio < 0.5) {
+          video.muted = true;
+          setHeroVideoMuted(true);
+        }
+      },
+      { threshold: [0, 0.5, 1] },
+    );
+
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
+
+  const enableHeroAudio = () => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+    video.volume = 1;
+    video.play().then(() => {
+      video.muted = false;
+      setHeroVideoMuted(false);
+    }).catch(() => {
+      video.muted = true;
+      setHeroVideoMuted(true);
+    });
+  };
+
+  const toggleHeroMute = () => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+
+    if (video.muted) {
+      enableHeroAudio();
+      return;
+    }
+
+    video.muted = true;
+    setHeroVideoMuted(true);
+  };
+
+  const changeHeroVolume = (volume: number) => {
+    const video = heroVideoRef.current;
+    if (!video) return;
+
+    setHeroVideoVolume(volume);
+    video.volume = volume / 100;
+    if (volume === 0) {
+      video.muted = true;
+      setHeroVideoMuted(true);
+    } else if (video.muted) {
+      video.muted = false;
+      setHeroVideoMuted(false);
+    }
+  };
+
   return (
     <>
       <section className="hero wrap">
         <div className="hero-copy">
           <h1>
-            Four people, one planet,
+            Almost 1 year.
             <br />
-            <span>hundreds of days from home.</span>
+            <span>A crewed mission of 4, hoping to land on Mars.</span>
           </h1>
-          <p className="hero-body">A fictional crewed mission to Mars.</p>
+          <p className="hero-body">It takes a lot of work to send a crew to and from Mars. Follow AURORA as we break boundaries.</p>
           <div className="hero-actions">
             <button className="primary-btn" onClick={() => go("mission")}>
-              Explore the mission <Arrow />
+              Follow the mission <Arrow />
             </button>
           </div>
-        </div>
-        <div className="hero-visual">
-          <img
-            src={images.overview}
-            alt="NASA's Perseverance rover and Ingenuity helicopter on Mars"
-          />
+          <div className="hero-film">
+            <video
+              ref={heroVideoRef}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload="metadata"
+              aria-label="AURORA Mars mission video"
+            >
+              <source src="/videos/Aurora.webm" type="video/webm" />
+              <source src={auroraVideo} type="video/mp4" />
+              Your browser does not support embedded video.
+            </video>
+            <div className="hero-video-controls">
+              <div className="hero-volume-slider">
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={heroVideoVolume}
+                  onChange={(event) => changeHeroVolume(Number(event.target.value))}
+                  aria-label="Video volume"
+                />
+              </div>
+              <button
+                className="hero-video-sound"
+                type="button"
+                onClick={toggleHeroMute}
+                aria-label={heroVideoMuted ? "Unmute video" : "Mute video"}
+                title={heroVideoMuted ? "Unmute video" : "Mute video"}
+              >
+                {heroVideoMuted ? (
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+                    <path d="M16 9l5 6M21 9l-5 6" />
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+                    <path d="M15 8.5c2 2 2 5 0 7M18 6c3.5 3.5 3.5 8.5 0 12" />
+                  </svg>
+                )}
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -358,7 +477,7 @@ function Mission({ go }: { go: (page: Page) => void }) {
         imageAlt="Artist's concept of NASA's Curiosity spacecraft approaching Mars"
       />
       <section className="content-section wrap mission-goals">
-        <SectionTitle title="What we try to do" />
+        <SectionTitle title="Goals and limits" />
         <div className="number-list">
           {[
             "Land four people on Mars, let them work there, and bring them home safely.",
@@ -441,7 +560,7 @@ const systems = [
   {
     name: "Solar arrays",
     lead: "Converts sunlight into renewable energy for equipment, lights, and vitals.",
-    body: "Mars is approximately 1.5 times farther from the Sun than Earth. This creates large dust storms and scattered debris.",
+    body: "Mars is approximately 1.5 gravitational units or 1.5 times farther from the sun than Earth. This creates large dust storms and scattered debris.",
   },
   {
     name: "Radiation shelter",
@@ -464,28 +583,33 @@ function SpacecraftDiagram({
   active,
   jumpTo,
   positions,
+  keyframe,
 }: {
   active: number;
   jumpTo: (index: number) => void;
   positions: { x: number; y: number }[];
+  keyframe: { zoom: number; panX: number; panY: number };
 }) {
-  const rise = [
-    "ship-rise-0",
-    "ship-rise-1",
-    "ship-rise-2",
-    "ship-rise-3",
-    "ship-rise-4",
-    "ship-rise-5",
-  ][active];
-
   return (
     <div
       className="ship-diagram"
       role="group"
       aria-label="A side view of a typical Mars spacecraft with six labeled systems: supply module, crew habitat, solar arrays, radiation shelter, landing system, and propulsion system. Use the numbered buttons to jump to each component's details."
     >
-      <div className={`ship-pan-composition ${rise}`}>
-        <div className="ship-graphic" aria-hidden="true">
+      <div
+        className="ship-pan-composition"
+        style={{
+          "--anchor-x": `${positions[active].x}%`,
+          "--anchor-y": `${positions[active].y}%`,
+        } as CSSProperties}
+      >
+        <div
+          className="ship-graphic"
+          style={{
+            transform: `translate(${keyframe.panX}%, ${keyframe.panY}%) scale(${keyframe.zoom})`,
+          }}
+          aria-hidden="true"
+        >
           <img src="/images/aurora-spacecraft.png" alt="" />
         </div>
         {systems.map((system, i) => (
@@ -493,7 +617,9 @@ function SpacecraftDiagram({
             key={system.name}
             className={`ship-pin pin-${i + 1} ${active === i ? "active" : ""}`}
             style={{ left: `${positions[i].x}%`, top: `${positions[i].y}%` }}
-            onClick={() => jumpTo(i)}
+            onClick={() => {
+              jumpTo(i);
+            }}
             aria-label={`View ${system.name} details`}
           >
             {i + 1}
@@ -507,15 +633,15 @@ function SpacecraftDiagram({
 function Spacecraft({ go }: { go: (page: Page) => void }) {
   const [active, setActive] = useState(0);
   const defaultPinPositions = [
-    { x: 12, y: 20 },
-    { x: 28, y: 28 },
-    { x: 48, y: 20 },
-    { x: 66, y: 42 },
-    { x: 34, y: 68 },
-    { x: 58, y: 72 },
+    { x: 19, y: 46 },
+    { x: 34, y: 46 },
+    { x: 49, y: 18 },
+    { x: 67, y: 46 },
+    { x: 49, y: 46 },
+    { x: 84, y: 46 },
   ];
-  const [positions, setPositions] = useState(() => {
-    const saved = window.localStorage.getItem("aurora-spacecraft-pin-positions");
+  const [positions] = useState(() => {
+    const saved = window.localStorage.getItem("aurora-spacecraft-pin-positions-v3");
     if (!saved) return defaultPinPositions;
     try {
       const parsed = JSON.parse(saved) as { x: number; y: number }[];
@@ -525,36 +651,58 @@ function Spacecraft({ go }: { go: (page: Page) => void }) {
     }
   });
 
+  const defaultKeyframes = [
+    { zoom: 2.35, panX: 95, panY: 0 },
+    { zoom: 2.45, panX: 38, panY: 0 },
+    { zoom: 2.5, panX: -7, panY: 38 },
+    { zoom: 2.9, panX: -3, panY: 0 },
+    { zoom: 2.1, panX: -59, panY: 0 },
+    { zoom: 2.6, panX: -86, panY: 28 },
+  ];
+  const [keyframes, setKeyframes] = useState(() => {
+    const saved = window.localStorage.getItem("aurora-spacecraft-keyframes-v1");
+    if (!saved) return defaultKeyframes;
+    try {
+      const parsed = JSON.parse(saved) as typeof defaultKeyframes;
+      return parsed.length === 6 ? parsed : defaultKeyframes;
+    } catch {
+      return defaultKeyframes;
+    }
+  });
+  const [keyframeProgress, setKeyframeProgress] = useState(0);
+
   useEffect(() => {
     const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-system-card]"));
     if (!cards.length) return;
 
     let frame = 0;
-    let heldIndex = 0;
-    let holdStarted = 0;
     const updateActiveCard = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const activationLine = window.innerHeight * 0.45;
-        const cardAtActivationLine = cards.find((card) => {
-          const { top, bottom } = card.getBoundingClientRect();
-          return top <= activationLine && bottom > activationLine;
+        const centers = cards.map((card) => {
+          const rect = card.getBoundingClientRect();
+          return rect.top + rect.height / 2;
         });
-        const passed = cards.filter((card) => card.getBoundingClientRect().top <= activationLine);
-        const activeCard = cardAtActivationLine ?? passed[passed.length - 1] ?? cards[0];
-        const detectedIndex = Number(activeCard.dataset.systemCard);
-        const now = performance.now();
-
-        if (detectedIndex !== heldIndex) {
-          holdStarted = now;
-          heldIndex = detectedIndex;
-          return;
+        let progress = 0;
+        if (activationLine <= centers[0]) {
+          progress = 0;
+        } else if (activationLine >= centers[centers.length - 1]) {
+          progress = centers.length - 1;
+        } else {
+          for (let index = 0; index < centers.length - 1; index += 1) {
+            if (activationLine >= centers[index] && activationLine <= centers[index + 1]) {
+              const span = centers[index + 1] - centers[index];
+              const amount = span === 0 ? 0 : (activationLine - centers[index]) / span;
+              const eased = amount * amount * (3 - 2 * amount);
+              progress = index + eased;
+              break;
+            }
+          }
         }
-
-        if (now - holdStarted < 220) return;
-        const nextIndex = heldIndex;
-
-        setActive((current) => (current === nextIndex ? current : nextIndex));
+        const detectedIndex = Math.round(progress);
+        setKeyframeProgress(progress);
+        setActive((current) => (current === detectedIndex ? current : detectedIndex));
       });
     };
 
@@ -600,6 +748,15 @@ function Spacecraft({ go }: { go: (page: Page) => void }) {
     };
   }, []);
 
+  const fromIndex = Math.floor(keyframeProgress);
+  const toIndex = Math.min(keyframes.length - 1, fromIndex + 1);
+  const blend = keyframeProgress - fromIndex;
+  const smoothKeyframe = {
+    zoom: keyframes[fromIndex].zoom + (keyframes[toIndex].zoom - keyframes[fromIndex].zoom) * blend,
+    panX: keyframes[fromIndex].panX + (keyframes[toIndex].panX - keyframes[fromIndex].panX) * blend,
+    panY: keyframes[fromIndex].panY + (keyframes[toIndex].panY - keyframes[fromIndex].panY) * blend,
+  };
+
   return (
     <>
       <InteriorHero
@@ -611,13 +768,14 @@ function Spacecraft({ go }: { go: (page: Page) => void }) {
       />
       <section className="systems-section">
         <SectionTitle
-          title="Six systems. One mission."
+          title="Spacecraft Components"
           intro="A rough sketch, not to scale or an engineering design."
         />
         <div className="spacecraft-explorer">
           <SpacecraftDiagram
             active={active}
             positions={positions}
+            keyframe={smoothKeyframe}
             jumpTo={(index) => {
               setActive(index);
               document
@@ -704,12 +862,12 @@ function Crew({ go }: { go: (page: Page) => void }) {
     <>
       <InteriorHero
         title="The four who would go"
-        text="Real expeditions succeed when people and machines work together. These crew members are fictional, and each represents a skill set a Mars mission would need."
+        text="Real expeditions succeed because the people and machines work together with little mistakes. These crew members are not real. However each one stands for a skill set this type of mission would need."
         image={images.terrain}
         imageAlt="Layered Martian terrain in NASA image PIA 12194"
       />
       <section className="crew-section wrap">
-        <SectionTitle title="One team. Four disciplines." />
+        <SectionTitle title="Several Skill Sets Are Required." />
         <div className="crew-grid">
           {crew.map((person, i) => (
             <article key={person.name}>
@@ -783,26 +941,18 @@ function Research({ go }: { go: (page: Page) => void }) {
       <section className="research-principles">
         <div className="wrap principles-grid">
           <article>
-            <h3>Make evidence traceable</h3>
+            <h3>Data Should Be Available For Review</h3>
             <p>
-              Clear methods, accessible data and careful citations help readers assess scientific
-              findings and understand their limits.
+              Clear reporting makes it easy to access data about mission strategy, cost, limitations, and results. Public findings and international cooperation are also careful considerations.
             </p>
-            <small>
-              AURORA is an independent educational concept. It is not an agency, active mission or
-              launch schedule.
-            </small>
+            <small>AURORA is a fictional educational concept. It is not an agency, active mission, or launch schedule.</small>
           </article>
           <article>
-            <h3>Exploration has real trade-offs</h3>
+            <h3>Research Beyond Earth Has Its Limits</h3>
             <p>
-              Human spaceflight involves significant technical, financial and health risks.
-              Scientific goals, planetary protection and public priorities all matter.
+              Work on science, life support, medicine, and materials may inform research on Earth. Although this does not translate into direct benefits.
             </p>
-            <small>
-              This site describes open questions; it does not claim that a crewed mission is
-              currently planned.
-            </small>
+            <small>Space Exploration involves dangerous risks and heavy costs. Future goals on exploration should be decided on science goals, public opinion, crew safety, and cost.</small>
           </article>
         </div>
       </section>
@@ -820,118 +970,33 @@ function Research({ go }: { go: (page: Page) => void }) {
   );
 }
 
-const gallery = [
-  {
-    type: "Sample post · Spacecraft sketch",
-    title: "A ship with room for a garden",
-    caption:
-      "A sample caption: “I added a plant room so the crew can grow some of their food on the trip.”",
-    className: "sketch-ship",
-    alt: "A playful hand-drawn spacecraft with round windows, fins and stars.",
-  },
-  {
-    type: "Sample post · School activity",
-    title: "Space ideas on the lunch table",
-    caption:
-      "A sample community display could collect drawings and questions from a classroom event without showing student faces.",
-    className: "sketch-school",
-    alt: "A school building, trees and a table with colorful spacecraft drawings, with no people shown.",
-  },
-  {
-    type: "Sample post · Rover idea",
-    title: "Big wheels for a bumpy world",
-    caption:
-      "A sample caption: “My rover has wide wheels so it can get over rocks and carry tools.”",
-    className: "sketch-rover",
-    alt: "A simple rover with large wheels, a camera mast and a red rocky landscape.",
-  },
-];
-
-function Community({ go }: { go: (page: Page) => void }) {
-  return (
-    <>
-      <InteriorHero
-        title="Mars ideas start close to home."
-        text="Community and school projects invite younger students to think about Mars through classroom activities."
-        image={images.community}
-        imageAlt="NASA's Curiosity rover taking a self-portrait at the Okoruso drill hole on Mars"
-      />
-      <section className="gallery-section wrap">
-        <SectionTitle
-          title="Ideas from the next generation"
-          intro="These are made-up example posts to show how a future school or community showcase could look. The artwork is illustrative, not submitted by real students."
-        />
-        <div className="gallery-grid">
-          {gallery.map((item) => (
-            <article key={item.title}>
-              <div className={`sketch ${item.className}`} role="img" aria-label={item.alt}>
-                <i />
-              </div>
-              <small>{item.type}</small>
-              <h3>{item.title}</h3>
-              <p>{item.caption}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-      <section className="classroom-section">
-        <div className="wrap">
-          <SectionTitle title="How a school project could work" />
-          <div className="classroom-steps">
-            <article>
-              <h3>Start small</h3>
-              <p>
-                Ask a teacher whether one class would like to try a short drawing or design
-                activity. Share a simple prompt, give students time to create, and invite them to
-                write a sentence about their idea.
-              </p>
-            </article>
-            <article>
-              <h3>Make a classroom gallery</h3>
-              <p>
-                Display the work at school first. If the school and families approve sharing it,
-                choose a few pieces for a community post and explain what the students designed.
-              </p>
-            </article>
-          </div>
-          <aside className="safety-note">
-            <b>Keep students safe</b>
-            <p>
-              Get school and parent or guardian permission before sharing student work. Leave out
-              children's full names, faces, schedules and identifying details. These sample posts
-              are fictional; no school event or partnership is being claimed.
-            </p>
-          </aside>
-          <p className="source-note">
-            From the NASA archive — NASA/JPL-Caltech/MSSS, PIA 20602 — Curiosity self-portrait at
-            the Okoruso drill hole. This NASA archive image is separate from the fictional sample
-            posts above. NASA image record.
-          </p>
-        </div>
-      </section>
-      <PageLinks
-        go={go}
-        previous={{ id: "research", label: "Research" }}
-        next={{ id: "reference", label: "Reference" }}
-      />
-    </>
-  );
-}
-
 function Reference({ go }: { go: (page: Page) => void }) {
   return (
     <>
       <InteriorHero
         title="Reference"
-        text="Explore the sources behind the Mars facts and the credits for images and original work."
+        text="Where our facts came from, what is original to this project, and the required TSA documents."
         image={images.mars}
         imageAlt="Curiosity's view of rows of rocks and Mount Sharp on Mars"
       />
       <section className="reference-section wrap">
         <div className="reference-block">
-          <h2>Fact-checkable sources</h2>
+          <h2>Required documents</h2>
           <p>
-            Facts are summarized in our own words. The mission concept and schedule are fictional.
+            <a href="/Student-Copyright-Checklist.pdf" target="_blank" rel="noreferrer">
+              Student Copyright Checklist (PDF)
+            </a>
+          </p>
+          <p>
+            <a href="/Work-Log.pdf" target="_blank" rel="noreferrer">
+              Work Log (PDF)
+            </a>
+          </p>
+        </div>
+        <div className="reference-block">
+          <h2>Sources for facts</h2>
+          <p>
+            Facts are written in our own words. No text was copied from these pages.
           </p>
           <article>
             <a
@@ -984,17 +1049,16 @@ function Reference({ go }: { go: (page: Page) => void }) {
             </div>
             {[
               [
-                "Solar system path illustration",
-                "Overview",
-                "Original SVG and CSS in src/App.tsx. Not to scale.",
-              ],
-              [
                 "Spacecraft diagram",
                 "Spacecraft",
-                "Original CSS illustration in src/App.tsx. A concept drawing, not a real design.",
+                "Charcoal Spaceship! original PNG illustration. A concept drawing, not a real design.",
               ],
-              ["Crew icons", "Crew", "CSS circles with initials. No photos of real people."],
-              ["Fonts", "All pages", "Explorer 1-inspired system font stack."],
+              ["Crew icons", "Crew", "Country flag SVGs sourced from Wikimedia Commons."],
+              [
+                "Fonts",
+                "All pages",
+                "Michroma, Archivo Narrow and DM Sans. Licensed for use under the SIL Open Font License.",
+              ],
               [
                 "Martian Landscape With Rock Rows and Mount Sharp (Stereo), PIA 17948",
                 "Reference",
@@ -1026,12 +1090,10 @@ function Reference({ go }: { go: (page: Page) => void }) {
                 "https://images.nasa.gov/details/PIA14832",
               ],
               [
-                "Curiosity Self-Portrait at Okoruso Drill Hole, PIA 20602",
-                "Community",
-                "NASA/JPL-Caltech/MSSS. NASA image record.",
-                "https://images.nasa.gov/details/PIA20602",
+                "AURORA mission video",
+                "Overview",
+                "Original project MP4/WebM video with synchronized WAV audio. Media and audio rights must be confirmed and documented in the Student Copyright Checklist.",
               ],
-              ["Audio and video", "None", "None used."],
             ].map((row) => (
               <div key={row[0]}>
                 <span>{row[0]}</span>
@@ -1050,17 +1112,11 @@ function Reference({ go }: { go: (page: Page) => void }) {
               </div>
             ))}
           </div>
-          <p>
-            Archive images load directly from NASA’s image servers and require an internet
-            connection. Captions identify the image credit and link to each NASA record.
-          </p>
         </div>
         <div className="reference-block">
           <h2>Project notes</h2>
           <p>
-            The site uses React, TypeScript, CSS and JavaScript. NASA archive images load directly
-            from NASA’s image servers, and the interface uses Explorer 1-inspired typography and
-            color tokens. The site collects no personal information.
+            The site uses React, Vite, TypeScript and CSS. It does not use a prebuilt template or theme. NASA archive images and original local assets are used directly from project files. It collects no personal information.
           </p>
           <p>
             Technology Student Association Website Design 2026-27 presents AURORA as a fictional
@@ -1088,7 +1144,7 @@ function App() {
     setPage(next);
     setMenuOpen(false);
     window.history.pushState(null, "", `#${next}`);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   useEffect(() => {
@@ -1127,8 +1183,6 @@ function App() {
         return <Crew go={go} />;
       case "research":
         return <Research go={go} />;
-      case "community":
-        return <Community go={go} />;
       case "reference":
         return <Reference go={go} />;
       default:
@@ -1203,12 +1257,11 @@ function App() {
             />
           </div>
           <p>
-            Technology Student Association Website Design 2026-27 presents AURORA, a fictional Mars
-            exploration concept. AURORA is not a real mission or spacecraft program.
+            AURORA is a fictional (Technology Student Association) project about Mars exploration, not a real mission or spacecraft program.
           </p>
           <div>
-            <span>Educational concept</span>
-            <b>Not a real mission</b>
+            <span>Technology Student Association</span>
+            <b>AURORA</b>
           </div>
           <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
             Back to top ↑

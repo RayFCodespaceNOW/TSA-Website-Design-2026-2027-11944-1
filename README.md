@@ -2,7 +2,7 @@
 
 AURORA is an interactive, fictional Mars exploration website created for the Technology Student Association Website Design 2026-27 competition.
 
-The site presents an imaginary crewed mission, an original spacecraft concept, crew roles, open research questions, and classroom community ideas. It is an educational concept and is not affiliated with or endorsed by NASA, ESA, or another space agency.
+The site presents an imaginary crewed mission, an original spacecraft concept, crew roles, and open research questions. It is an educational concept and is not affiliated with or endorsed by NASA, ESA, or another space agency.
 
 ## Start the website
 
@@ -53,7 +53,6 @@ The website uses hash-based navigation, so these sections can also be reached di
 - `#spacecraft` - Six-system spacecraft concept with interactive details
 - `#crew` - Fictional crew members and required disciplines
 - `#research` - Open questions and evidence-tracing ideas
-- `#community` - Classroom and community project concepts
 - `#reference` - Source citations, credits, and project notes
 
 ## Technology
